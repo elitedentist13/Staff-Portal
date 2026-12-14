@@ -9,6 +9,8 @@
     .header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 15px 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 30px; flex-wrap: wrap; gap: 10px; }
     .logout-btn { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; transition: background 0.3s; }
     .logout-btn:hover { background: #c82333; }
+    .music-btn { background: #0056b3; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; margin-right: 10px; transition: background 0.3s; }
+    .music-btn:hover { background: #004494; }
     
     .dashboard-grid {
       display: grid;
@@ -84,10 +86,13 @@
     
   </script>
 
+  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
   <div class="header">
     <h2>Clinic Staff Portal</h2>
     <div>
       <span style="margin-right: 15px;">Welcome, <b><span id="userNameDisplay"></span></b></span>
+      <button id="musicBtn" class="music-btn" onclick="toggleMusic()">🔇 Music off</button>
       <button class="logout-btn" onclick="logout()">Log Out</button>
     </div>
   </div>
@@ -247,6 +252,45 @@ if (userType === "pt") {
 
 // Call the function
 updateNewsBadge();
+
+// ---- Background music ----
+const bgMusic = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+bgMusic.volume = 0.3; // 0.0 - 1.0
+let musicWanted = localStorage.getItem('musicOff') !== '1';
+
+function updateMusicBtn() {
+  musicBtn.textContent = bgMusic.paused ? '🔇 Music off' : '🔊 Music on';
+}
+
+function startMusic() {
+  if (!musicWanted) return;
+  bgMusic.play().then(updateMusicBtn).catch(() => {
+    // Autoplay blocked by the browser: start on the first interaction instead
+    const resume = () => {
+      if (musicWanted) bgMusic.play().then(updateMusicBtn).catch(() => {});
+    };
+    ['click', 'keydown', 'touchstart'].forEach(evt =>
+      document.addEventListener(evt, resume, { once: true })
+    );
+  });
+}
+
+function toggleMusic() {
+  if (bgMusic.paused) {
+    musicWanted = true;
+    localStorage.removeItem('musicOff');
+    bgMusic.play().then(updateMusicBtn).catch(() => {});
+  } else {
+    musicWanted = false;
+    localStorage.setItem('musicOff', '1');
+    bgMusic.pause();
+    updateMusicBtn();
+  }
+}
+
+bgMusic.addEventListener('error', () => { musicBtn.style.display = 'none'; }); // no file found
+startMusic();
   </script>
 </body>
 </html>
