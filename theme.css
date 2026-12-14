@@ -1,0 +1,12 @@
+/* Colours taken from the Joyful Smile Dental logo.
+   --brand is a deeper shade of the logo teal so white text on it stays readable (5.3:1). */
+:root {
+  --brand: #0A7A5E;
+  --brand-hover: #086650;
+  --brand-tint: #E6F6F1;
+  --brand-wash: #F6FBF9;
+  --logo-teal: #0C9F79;
+  --logo-aqua: #42D0CE;
+  --logo-lime: #80ED1A;
+  --brand-stripe: linear-gradient(90deg, var(--logo-aqua), var(--logo-teal), var(--logo-lime));
+}

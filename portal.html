@@ -3,27 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Staff Dashboard</title>
+  <title>Staff portal · Joyful Smile Dental</title>
+  <link rel="icon" href="logo-mark.png" type="image/png">
+  <link rel="stylesheet" href="theme.css">
+  <script src="config.js"></script>
   <style>
     body { font-family: sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
-    .header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 15px 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 30px; flex-wrap: wrap; gap: 10px; }
-    .logout-btn { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; transition: background 0.3s; }
-    .logout-btn:hover { background: #c82333; }
-    .music-btn { background: #0056b3; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; margin-right: 10px; transition: background 0.3s; }
-    .music-btn:hover { background: #004494; }
-    
+    .header { display: flex; justify-content: space-between; align-items: center; background: var(--brand-stripe) top / 100% 4px no-repeat, white; padding: 19px 30px 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); max-width: 1200px; margin: 0 auto 20px; box-sizing: border-box; flex-wrap: wrap; gap: 10px; }
+    .brand { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; min-width: 0; }
+    .brand-name { margin: 0; line-height: 0; }
+    .brand-logo { height: 44px; width: auto; max-width: 100%; }
+    .brand-sub { font-size: 14px; color: #6b7280; padding-left: 16px; border-left: 1px solid #e5e7eb; }
+    @media (max-width: 480px) {
+      .brand-sub { padding-left: 0; border-left: none; }
+    }
+    .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .greeting { margin-right: 7px; color: #374151; }
+    .music-toggle { display: inline-flex; align-items: center; gap: 6px; }
+    .music-toggle[hidden] { display: none; }
+    .music-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .music-toggle[aria-pressed="true"] { background: var(--brand-tint); color: var(--brand); border-color: var(--brand); }
+    .logout-btn { background: white; color: #374151; border: 1px solid #d1d5db; padding: 7px 14px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 14px; transition: background 0.3s, color 0.3s, border-color 0.3s; }
+    .logout-btn:hover { background: var(--brand-tint); color: var(--brand); border-color: var(--brand); }
+    .group { max-width: 1200px; margin: 0 auto 32px; }
+    .group-title { font-size: 14px; font-weight: 600; color: #4b5563; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 12px; }
+
     .dashboard-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 20px;
-      max-width: 1200px;
-      margin: 0 auto;
     }
     
     .card {
       background: white;
       border-radius: 12px;
-      padding: 30px 20px;
+      padding: 24px 20px;
       text-align: center;
       text-decoration: none;
       color: #333;
@@ -35,28 +49,69 @@
       justify-content: center;
       cursor: pointer; /* Added pointer cursor */
     }
-    .card:hover {
+    .card:hover, .card:focus-visible {
       transform: translateY(-5px);
       box-shadow: 0 8px 15px rgba(0,0,0,0.1);
-      background-color: #f8fbff;
+      background-color: var(--brand-wash);
     }
-    .icon { font-size: 50px; margin-bottom: 15px; }
-    .title { font-size: 18px; font-weight: bold; }
+    button.card { border: none; font: inherit; width: 100%; }
+    .card:focus-visible, .panel-btn:focus-visible, .logout-btn:focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card, .card:hover { transition: none; transform: none; }
+    }
+    .icon {
+      display: flex; align-items: center; justify-content: center;
+      width: 52px; height: 52px; margin-bottom: 14px;
+      border-radius: 14px; background: var(--brand-tint); color: var(--brand);
+    }
+    .icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .title { font-size: 16px; font-weight: bold; }
+    .desc { margin-top: 6px; font-size: 13px; color: #6b7280; }
+    .card-state { margin-top: 6px; font-size: 13px; color: #6b7280; }
+    .card[aria-pressed="true"] .card-state { color: var(--brand); font-weight: 600; }
 
-    /* New CSS for the Attendance Table */
-    #attendanceSection { 
-      display:none; 
-      margin: 30px auto; 
-      background: white; 
-      padding: 20px; 
-      border-radius: 8px; 
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
-      max-width: 1200px; 
-      overflow-x: auto; 
+    .panel {
+      margin-top: 20px;
+      background: white;
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
     }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .panel-header h3 { margin: 0; font-size: 18px; }
+    .panel-actions { display: flex; gap: 8px; }
+    .panel-btn { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 6px; border: 1px solid #d1d5db; background: white; color: #1f2937; cursor: pointer; text-decoration: none; }
+    .panel-btn:hover { background: #f3f4f6; }
+    .panel-status { margin: 16px 0 0; color: #4b5563; }
+    .panel-status.error { color: #b91c1c; }
+    .panel-status:empty { display: none; }
+    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    caption { text-align: left; font-weight: 600; font-size: 16px; padding-bottom: 8px; color: var(--brand); }
+    .table-wrap + .table-wrap { margin-top: 12px; }
     th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
     th { background-color: #f8f9fa; }
+
+    [hidden] { display: none !important; }
+
+    .today {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 40px;
+      max-width: 1200px;
+      margin: 0 auto 30px;
+      background: white;
+      padding: 18px 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      box-sizing: border-box;
+    }
+    .today-item { display: flex; flex-direction: column; gap: 4px; }
+    .today-label { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.04em; }
+    .today-value { font-size: 16px; font-weight: 600; color: #1f2937; }
 
     .icon-container {
       position: relative;
@@ -65,8 +120,8 @@
 
     .red-dot {
       position: absolute;
-      top: 0;
-      right: 0;
+      top: -4px;
+      right: -4px;
       width: 14px;
       height: 14px;
       background-color: #ff3b30;
@@ -86,155 +141,280 @@
     
   </script>
 
-  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+  <audio id="bgMusic" src="music.mp3" loop preload="none"></audio>
 
-  <div class="header">
-    <h2>Clinic Staff Portal</h2>
-    <div>
-      <span style="margin-right: 15px;">Welcome, <b><span id="userNameDisplay"></span></b></span>
-      <button id="musicBtn" class="music-btn" onclick="toggleMusic()">🔇 Music off</button>
+  <header class="header">
+    <div class="brand">
+      <h1 class="brand-name"><img src="logo.jpg" alt="Joyful Smile Dental 樂意牙科中心" class="brand-logo"></h1>
+      <div class="brand-sub">Staff portal</div>
+    </div>
+    <div class="header-actions">
+      <span id="greeting" class="greeting"></span>
+      <button type="button" id="headerMusicBtn" class="logout-btn music-toggle" onclick="toggleMusic()" aria-pressed="false">
+        <svg aria-hidden="true"><use href="#i-music"/></svg><span id="headerMusicState">Music off</span>
+      </button>
       <button class="logout-btn" onclick="logout()">Log Out</button>
     </div>
-  </div>
+  </header>
 
-  <div class="dashboard-grid">
-    
-  
-    <a href="https://docs.google.com/document/d/1xbmdO0FgX2YAufESFwcM3qumFEOTGjFjKAWz61o8HZs/edit?usp=sharing" target="_blank" class="card">
-  <div class="icon-container">
-    <div class="icon">📢</div>
-    <div id="newsNotification" class="red-dot"></div>
-  </div>
-  <div class="title">Latest News</div>
-</a>
-
-    <a href="https://docs.google.com/spreadsheets/d/1ecTa-FvsUK4bRZHLwvpDRAlXeajeddT64TR7YOs8TGA/edit?usp=sharing" target="_blank" class="card">
-      <div class="icon">🦷</div>
-      <div class="title">Duty Roster</div>
-    </a>
-
-    <div id="attendanceCard" class="card" onclick="viewAttendance()">
-      <div class="icon">🏖️</div>
-      <div class="title">AL Leaves Record</div>
+  <section class="today" aria-label="Daily summary">
+    <div class="today-item">
+      <span class="today-label">Today</span>
+      <span id="todayDate" class="today-value"></span>
     </div>
-
-    <a href="https://drive.google.com/drive/folders/1t4m-AwcP3rqOaHdEc9dLBBbUg5lRvVDg?usp=sharing" target="_blank" class="card">
-      <div class="icon">📄</div>
-      <div class="title">Useful Documents</div>
-    </a>
-
-    <a href="https://drive.google.com/drive/folders/1BKR4ly3HU08BvFmhxXOVAZKoHvEER-oL?usp=drive_link" target="_blank" class="card">
-      <div class="icon">📁</div>
-      <div class="title">Drive Storage</div>
-    </a>
-
-    <a href="https://drive.google.com/drive/folders/1fuOtyZuncrNPyRmcGosIoTIp3NSrrq1N?usp=drive_link" target="_blank" class="card">
-      <div class="icon">🎓</div>
-      <div class="title">Training</div>
-    </a>
-
-    <a href="https://www.joyfulsmiledental.com/" target="_blank" class="card">
-      <div class="icon">🌟</div>
-      <div class="title">Joyful Webpage</div>
-    </a>
-
-    <a href="https://docs.google.com/document/d/1ai9QwKAmzAU67x9jPDC1Cuw4Ukpn0VvU/edit?usp=sharing&ouid=116422061399833668611&rtpof=true&sd=true" target="_blank" class="card">
-      <div class="icon">🎂</div>
-      <div class="title">Birthdays</div>
-    </a>
-
-    <a href="https://drive.google.com/drive/folders/1uKWK_R6G7-Pz2abXGIIJOXjLP-QFL35B?usp=sharing" target="_blank" class="card">
-      <div class="icon">📸</div>
-      <div class="title">Clinic Life photos</div>
-    </a>
-
-    <a href="https://drive.google.com/drive/folders/1MEXWDyQqh7K9L8c_XqdtwFraXgJQIolm?usp=sharing" target="_blank" class="card">
-      <div class="icon">🐱</div>
-      <div class="title">Cat Photo & Video</div>
-    </a>
-
-    <a href="lyrics.html" target="_blank" rel="noopener" class="card">
-      <div class="icon">🎵</div>
-      <div class="title">Song Lyrics 歌詞</div>
-    </a>
-
-  </div>
-
-  <div id="attendanceSection">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-      <h3>My Personal Attendance Record</h3>
-      <button onclick="document.getElementById('attendanceSection').style.display='none'" style="cursor:pointer; padding:5px 10px;">Close</button>
+    <div id="todayNewsItem" class="today-item" hidden>
+      <span class="today-label">Latest news</span>
+      <span id="todayNews" class="today-value"></span>
     </div>
-    <table id="attendanceTable"></table>
-  </div>
+    <div id="todayLeaveItem" class="today-item" hidden>
+      <span class="today-label">My AL</span>
+      <span id="todayLeave" class="today-value"></span>
+    </div>
+    <div id="todayDutyItem" class="today-item" hidden>
+      <span class="today-label">On duty</span>
+      <span id="todayDuty" class="today-value"></span>
+    </div>
+    <div id="todayBirthdayItem" class="today-item" hidden>
+      <span class="today-label">Next birthday</span>
+      <span id="todayBirthday" class="today-value"></span>
+    </div>
+  </section>
 
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-news" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+    <symbol id="i-roster" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></symbol>
+    <symbol id="i-leave" viewBox="0 0 24 24"><path d="M22 12a10 10 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/></symbol>
+    <symbol id="i-docs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z"/></symbol>
+    <symbol id="i-training" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-birthday" viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/></symbol>
+    <symbol id="i-photos" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-cat" viewBox="0 0 24 24"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5z"/><path d="M8 14v.5M16 14v.5M11.25 16.25h1.5L12 17z"/></symbol>
+    <symbol id="i-lyrics" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+  </svg>
+
+  <main>
+    <section class="group" aria-labelledby="groupToday">
+      <h2 id="groupToday" class="group-title">Today</h2>
+      <div class="dashboard-grid">
+        <a href="https://docs.google.com/document/d/1xbmdO0FgX2YAufESFwcM3qumFEOTGjFjKAWz61o8HZs/edit?usp=sharing" target="_blank" rel="noopener" class="card">
+          <div class="icon-container">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-news"/></svg></span>
+            <span id="newsNotification" class="red-dot"></span>
+          </div>
+          <span class="title">Latest News</span>
+          <span class="desc">Clinic announcements</span>
+        </a>
+
+        <a href="https://docs.google.com/spreadsheets/d/1ecTa-FvsUK4bRZHLwvpDRAlXeajeddT64TR7YOs8TGA/edit?usp=sharing" target="_blank" rel="noopener" class="card">
+          <span class="icon"><svg aria-hidden="true"><use href="#i-roster"/></svg></span>
+          <span class="title">Duty Roster</span>
+          <span class="desc">Shift schedule</span>
+        </a>
+
+        <button type="button" id="attendanceCard" class="card" onclick="viewAttendance()" aria-expanded="false" aria-controls="attendanceSection">
+          <span class="icon"><svg aria-hidden="true"><use href="#i-leave"/></svg></span>
+          <span class="title">AL Leaves Record</span>
+          <span class="desc">Your annual leave balance</span>
+        </button>
+      </div>
+
+      <div id="attendanceSection" class="panel" hidden>
+        <div class="panel-header">
+          <h3 id="attendanceTitle">Annual leave</h3>
+          <div class="panel-actions">
+            <button type="button" class="panel-btn" onclick="closeAttendance()">Close</button>
+          </div>
+        </div>
+        <p id="attendanceStatus" class="panel-status"></p>
+        <div id="attendanceTables"></div>
+      </div>
+    </section>
+
+    <section class="group" aria-labelledby="groupWork">
+      <h2 id="groupWork" class="group-title">Work</h2>
+      <div class="dashboard-grid">
+        <a href="https://drive.google.com/drive/folders/1t4m-AwcP3rqOaHdEc9dLBBbUg5lRvVDg?usp=sharing" target="_blank" rel="noopener" class="card">
+          <span class="icon"><svg aria-hidden="true"><use href="#i-docs"/></svg></span>
+          <span class="title">Useful Documents</span>
+          <span class="desc">Forms and reference files</span>
+        </a>
+
+        <a href="https://drive.google.com/drive/folders/1BKR4ly3HU08BvFmhxXOVAZKoHvEER-oL?usp=drive_link" target="_blank" rel="noopener" class="card">
+          <span class="icon"><svg aria-hidden="true"><use href="#i-drive"/></svg></span>
+          <span class="title">Drive Storage</span>
+          <span class="desc">Shared clinic drive</span>
+        </a>
+
+        <a href="https://drive.google.com/drive/folders/1fuOtyZuncrNPyRmcGosIoTIp3NSrrq1N?usp=drive_link" target="_blank" rel="noopener" class="card">
+          <span class="icon"><svg aria-hidden="true"><use href="#i-training"/></svg></span>
+          <span class="title">Training</span>
+          <span class="desc">Training materials</span>
+        </a>
+
+        <a href="https://www.joyfulsmiledental.com/" target="_blank" rel="noopener" class="card">
+          <span class="icon"><svg aria-hidden="true"><use href="#i-web"/></svg></span>
+          <span class="title">Joyful Webpage</span>
+          <span class="desc">Public clinic website</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="group" aria-labelledby="groupLife">
+      <h2 id="groupLife" class="group-title">Clinic life</h2>
+      <div class="dashboard-grid">
+        <a href="https://docs.google.com/document/d/1ai9QwKAmzAU67x9jPDC1Cuw4Ukpn0VvU/edit?usp=sharing&ouid=116422061399833668611&rtpof=true&sd=true" target="_blank" rel="noopener" class="card">
+          <span class="icon"><svg aria-hidden="true"><use href="#i-birthday"/></svg></span>
+          <span class="title">Birthdays</span>
+          <span class="desc">Staff birthday list</span>
+        </a>
+
+        <a href="https://drive.google.com/drive/folders/1uKWK_R6G7-Pz2abXGIIJOXjLP-QFL35B?usp=sharing" target="_blank" rel="noopener" class="card">
+          <span class="icon"><svg aria-hidden="true"><use href="#i-photos"/></svg></span>
+          <span class="title">Clinic Life photos</span>
+          <span class="desc">Team photo album</span>
+        </a>
+
+        <a href="https://drive.google.com/drive/folders/1MEXWDyQqh7K9L8c_XqdtwFraXgJQIolm?usp=sharing" target="_blank" rel="noopener" class="card">
+          <span class="icon"><svg aria-hidden="true"><use href="#i-cat"/></svg></span>
+          <span class="title">Cat Photo &amp; Video</span>
+          <span class="desc">Clinic cat album</span>
+        </a>
+
+        <a href="lyrics.html" target="_blank" rel="noopener" class="card">
+          <span class="icon"><svg aria-hidden="true"><use href="#i-lyrics"/></svg></span>
+          <span class="title">Song Lyrics 歌詞</span>
+          <span class="desc">Clinic song lyrics</span>
+        </a>
+
+        <button type="button" id="musicBtn" class="card" onclick="toggleMusic()" aria-pressed="false">
+          <span class="icon"><svg aria-hidden="true"><use href="#i-music"/></svg></span>
+          <span class="title">Background music</span>
+          <span id="musicState" class="card-state">Off</span>
+        </button>
+      </div>
+    </section>
+  </main>
   <script>
-    // 1. MUST PUT YOUR SCRIPT URL HERE
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz0Z6iSZsJIfhLS8RIf_KugU7XI4hPCx7Ed6cW-WcMAtIoFKK9b00eNPM99mPAV9qs8wA/exec';
+    function displayName() {
+      const user = sessionStorage.getItem('loggedInUser');
+      return sessionStorage.getItem('displayName') || (user === 'pt' ? 'Part-time staff' : user);
+    }
 
-    document.getElementById('userNameDisplay').innerText = sessionStorage.getItem('loggedInUser');
-    if (sessionStorage.getItem('loggedInUser') === "pt") {
-  document.getElementById('attendanceCard').style.display = 'none';
-}
+    function greetingText(date) {
+      const hour = date.getHours();
+      if (hour < 12) return 'Good morning';
+      if (hour < 18) return 'Good afternoon';
+      return 'Good evening';
+    }
+
+    document.getElementById('greeting').textContent = `${greetingText(new Date())}, ${displayName()}`;
+    document.getElementById('attendanceCard').hidden = sessionStorage.getItem('loggedInUser') === 'pt';
+
+    function setAttendanceStatus(text, isError) {
+      const status = document.getElementById('attendanceStatus');
+      status.textContent = text;
+      status.classList.toggle('error', !!isError);
+    }
+
+    function buildLeaveTable(year, data) {
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      const table = document.createElement('table');
+      table.createCaption().textContent = String(year);
+      data.forEach((row, i) => {
+        const tr = table.insertRow();
+        row.forEach(cell => {
+          const el = document.createElement(i === 0 ? "th" : "td");
+          el.textContent = cell;
+          tr.appendChild(el);
+        });
+      });
+      wrap.appendChild(table);
+      return wrap;
+    }
 
     function viewAttendance() {
-      const user = sessionStorage.getItem('loggedInUser');
-      const table = document.getElementById('attendanceTable');
+      const tables = document.getElementById('attendanceTables');
       const section = document.getElementById('attendanceSection');
-      const url = "https://docs.google.com/spreadsheets/d/1PEzGcibBLWCCPhyezJK3ricOhCwy8q2Qxzw55rrjjyk/edit?usp=sharing";
 
-  // Create a hidden link, set it to open in a new tab, and click it
-  const link = document.createElement('a');
-  link.href = url;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer'; // This prevents the new page from controlling the old one
-  link.click();
-      
-      section.style.display = 'block';
-      table.innerHTML = "<tr><td>Loading your records...</td></tr>";
+      document.getElementById('attendanceTitle').textContent = `Annual leave · ${displayName()}`;
+      section.hidden = false;
+      document.getElementById('attendanceCard').setAttribute('aria-expanded', 'true');
+      section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      tables.replaceChildren();
+      setAttendanceStatus('Loading your leave record…');
 
-      fetch(`${WEB_APP_URL}?action=getAttendance&username=${encodeURIComponent(user)}`)
-        .then(res => res.json())
-        .then(data => {
-          if (data.length <= 1) {
-            table.innerHTML = "<tr><td>No records found for your account.</td></tr>";
-            return;
-          }
-          let html = "";
-          data.forEach((row, i) => {
-            html += "<tr>";
-            row.forEach(cell => {
-              const tag = i === 0 ? "th" : "td";
-              html += `<${tag}>${cell}</${tag}>`;
-            });
-            html += "</tr>";
-          });
-          table.innerHTML = html;
-        })
-        .catch(err => {
-          table.innerHTML = "<tr><td style='color:red;'>Error loading data. Check script deployment settings.</td></tr>";
+      Promise.allSettled(LEAVE_YEARS.map(fetchAttendance)).then(results => {
+        let shown = 0;
+        let failed = 0;
+        results.forEach((result, i) => {
+          if (result.status === 'rejected') { failed++; return; }
+          const data = result.value;
+          if (!data || data.length <= 1) return;
+          tables.appendChild(buildLeaveTable(LEAVE_YEARS[i], data));
+          shown++;
         });
+        if (shown && failed) setAttendanceStatus("Some years couldn't be loaded. Please try again in a moment.", true);
+        else if (shown) setAttendanceStatus('');
+        else if (failed) setAttendanceStatus("Couldn't load your leave record. Please try again in a moment.", true);
+        else setAttendanceStatus('No leave rows for this account yet.');
+      });
     }
-// Get the logged-in username
-const userType = sessionStorage.getItem('loggedInUser');
-document.getElementById('userNameDisplay').innerText = userType;
 
-// Check if the user is part-time
-if (userType === "pt") {
-  // Find all cards
-  const allCards = document.querySelectorAll('.card');
-  
-  // Loop through cards to find the one that mentions "AL Leaves"
-  allCards.forEach(card => {
-    if (card.innerText.includes("AL Leaves Record")) {
-      card.style.display = 'none'; // Completely hide the card
+    function closeAttendance() {
+      document.getElementById('attendanceSection').hidden = true;
+      document.getElementById('attendanceCard').setAttribute('aria-expanded', 'false');
+      document.getElementById('attendanceCard').focus();
     }
-  });
-}
-    function logout() {
-      sessionStorage.removeItem('loggedInUser');
+
+    const attendanceRequests = {};
+
+    // Resolves to null when the response isn't that year's tab: the header row must contain the year
+    // (e.g. "AL quota as at 2027/1/1"), since an Apps Script that ignores ?year= sends the default tab.
+    function fetchAttendance(year) {
+      if (!attendanceRequests[year]) {
+        const user = sessionStorage.getItem('loggedInUser');
+        attendanceRequests[year] = fetch(`${WEB_APP_URL}?action=getAttendance&username=${encodeURIComponent(user)}&year=${year}`)
+          .then(res => res.json())
+          .then(data => Array.isArray(data) && data.length && data[0].some(h => String(h).includes(String(year))) ? data : null);
+        attendanceRequests[year].catch(() => { delete attendanceRequests[year]; });
+      }
+      return attendanceRequests[year];
+    }
+    function logout(reason) {
+      sessionStorage.clear();
+      if (reason) sessionStorage.setItem('signedOutReason', reason);
       window.location.href = 'index.html';
     }
+
+    // ---- Idle sign-out ----
+    const IDLE_LIMIT_MS = SESSION_IDLE_MINUTES * 60 * 1000;
+    let lastActiveWrite = 0;
+
+    function markActive() {
+      const now = Date.now();
+      if (now - lastActiveWrite < 15000) return;
+      lastActiveWrite = now;
+      sessionStorage.setItem('lastActive', String(now));
+    }
+
+    function checkIdle() {
+      const lastActive = Number(sessionStorage.getItem('lastActive'));
+      if (lastActive && Date.now() - lastActive > IDLE_LIMIT_MS) {
+        logout(`You were signed out after ${SESSION_IDLE_MINUTES} minutes without activity.`);
+      }
+    }
+
+    if (!sessionStorage.getItem('lastActive')) markActive();
+    checkIdle();
+    ['click', 'keydown', 'scroll', 'touchstart', 'mousemove'].forEach(evt =>
+      document.addEventListener(evt, markActive, { passive: true })
+    );
+    setInterval(checkIdle, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIdle(); });
 
     function updateNewsBadge() {
   fetch(`${WEB_APP_URL}?action=checkNewsStatus`)
@@ -251,29 +431,89 @@ if (userType === "pt") {
       if (diffInDays <= 3) {
         document.getElementById('newsNotification').style.display = 'block';
       }
+
+      if (!isNaN(lastUpdate)) {
+        document.getElementById('todayNews').textContent = updatedText(lastUpdate);
+        document.getElementById('todayNewsItem').hidden = false;
+      }
     })
     .catch(err => console.log("News badge error:", err));
 }
 
-// Call the function
-updateNewsBadge();
+function startOfDay(d) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function updatedText(date) {
+  const days = Math.round((startOfDay(new Date()) - startOfDay(date)) / 86400000);
+  if (days <= 0) return 'Updated today';
+  if (days === 1) return 'Updated yesterday';
+  if (days < 14) return `Updated ${days} days ago`;
+  return 'Updated ' + date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function renderLeaveSummary(year, data) {
+  if (!Array.isArray(data) || data.length < 2) return;
+  const col = data[0].findIndex(h => /remaining AL/i.test(h));
+  const value = col >= 0 ? data[1][col] : '';
+  if (value === '' || value == null) return;
+  document.getElementById('todayLeave').textContent = `${value} days remaining in ${year}`;
+  document.getElementById('todayLeaveItem').hidden = false;
+}
+
+function loadToday() {
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+
+  updateNewsBadge();
+
+  if (sessionStorage.getItem('loggedInUser') !== 'pt') {
+    const thisYear = new Date().getFullYear();
+    const summaryYear = LEAVE_YEARS.filter(y => y <= thisYear).pop() || LEAVE_YEARS[0];
+    fetchAttendance(summaryYear).then(data => renderLeaveSummary(summaryYear, data)).catch(() => {});
+  }
+
+  // Duty and birthday need the getToday action in Apps Script; until then this request fails quietly.
+  fetch(`${WEB_APP_URL}?action=getToday`)
+    .then(res => res.json())
+    .then(data => {
+      if (Array.isArray(data.onDuty) && data.onDuty.length) {
+        document.getElementById('todayDuty').textContent = data.onDuty.join(', ');
+        document.getElementById('todayDutyItem').hidden = false;
+      }
+      if (data.nextBirthday && data.nextBirthday.name) {
+        const b = data.nextBirthday;
+        document.getElementById('todayBirthday').textContent = b.date ? `${b.name} · ${b.date}` : b.name;
+        document.getElementById('todayBirthdayItem').hidden = false;
+      }
+    })
+    .catch(() => {});
+}
+
+loadToday();
 
 // ---- Background music ----
 const bgMusic = document.getElementById('bgMusic');
 const musicBtn = document.getElementById('musicBtn');
+const headerMusicBtn = document.getElementById('headerMusicBtn');
 bgMusic.volume = 0.3; // 0.0 - 1.0
-let musicWanted = localStorage.getItem('musicOff') !== '1';
+let musicWanted = localStorage.getItem('musicOn') === '1';
 
 function updateMusicBtn() {
-  musicBtn.textContent = bgMusic.paused ? '🔇 Music off' : '🔊 Music on';
+  const playing = !bgMusic.paused;
+  musicBtn.setAttribute('aria-pressed', String(playing));
+  headerMusicBtn.setAttribute('aria-pressed', String(playing));
+  document.getElementById('musicState').textContent = playing ? 'Playing' : 'Off';
+  document.getElementById('headerMusicState').textContent = playing ? 'Music on' : 'Music off';
 }
 
 function startMusic() {
   if (!musicWanted) return;
-  bgMusic.play().then(updateMusicBtn).catch(() => {
+  bgMusic.play().catch(() => {
     // Autoplay blocked by the browser: start on the first interaction instead
     const resume = () => {
-      if (musicWanted) bgMusic.play().then(updateMusicBtn).catch(() => {});
+      if (musicWanted) bgMusic.play().catch(() => {});
     };
     ['click', 'keydown', 'touchstart'].forEach(evt =>
       document.addEventListener(evt, resume, { once: true })
@@ -284,17 +524,19 @@ function startMusic() {
 function toggleMusic() {
   if (bgMusic.paused) {
     musicWanted = true;
-    localStorage.removeItem('musicOff');
-    bgMusic.play().then(updateMusicBtn).catch(() => {});
+    localStorage.setItem('musicOn', '1');
+    bgMusic.play().catch(() => {});
   } else {
     musicWanted = false;
-    localStorage.setItem('musicOff', '1');
+    localStorage.removeItem('musicOn');
     bgMusic.pause();
-    updateMusicBtn();
   }
 }
 
-bgMusic.addEventListener('error', () => { musicBtn.style.display = 'none'; }); // no file found
+bgMusic.addEventListener('play', updateMusicBtn);
+bgMusic.addEventListener('pause', updateMusicBtn);
+bgMusic.addEventListener('error', () => { musicBtn.hidden = true; headerMusicBtn.hidden = true; }); // no file found
+updateMusicBtn();
 startMusic();
   </script>
 </body>
