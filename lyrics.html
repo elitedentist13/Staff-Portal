@@ -21,15 +21,10 @@
 </head>
 <body>
 
-  <script>
-    // Same login gate as portal.html
-    if (!sessionStorage.getItem('loggedInUser')) {
-      window.location.href = 'index.html';
-    }
-  </script>
-
   <div class="top-bar">
-    <a class="back-btn" href="portal.html">← 返回 Portal</a>
+    <!-- Opened in a new tab: close it to return to the portal tab (music keeps playing there).
+         If the browser refuses to close it, fall back to the portal page. -->
+    <a class="back-btn" href="portal.html" onclick="closeOrBack(event)">← 返回 Portal</a>
   </div>
 
   <div class="lyrics-box">
@@ -106,6 +101,15 @@
       <p>樂意牙科 （樂意牙科）<br>只剩 我一個</p>
     </div>
   </div>
+
+  <script>
+    function closeOrBack(e) {
+      e.preventDefault();
+      window.close();
+      // If the tab is still open after trying to close, go to the portal instead
+      setTimeout(() => { window.location.href = 'portal.html'; }, 200);
+    }
+  </script>
 
 </body>
 </html>
