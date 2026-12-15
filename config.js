@@ -5,3 +5,5 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz0Z6iSZsJIfhLS8RIf
 const SESSION_IDLE_MINUTES = 30;
 // Leave tabs shown in the AL panel, oldest first. Each must match a tab name in the leave spreadsheet.
 const LEAVE_YEARS = [2026, 2027];
+// Shared logins and the name shown in their greeting. They have no leave row, so the AL card is hidden.
+const SHARED_ACCOUNTS = { pt: 'Part-time staff', dr: 'Doctors' };
